@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CA Inter Advanced Mock Test</title>
+<style>
+body { font-family: Arial; margin: 0; }
+header { background: #1e1e2f; color: white; padding: 10px; display:flex; justify-content:space-between; }
+#timer { font-size: 18px; }
+.container { display: flex; }
+#questions { width: 80%; height: 85vh; overflow: hidden; padding: 20px; }
+#palette { width: 20%; background:#f4f4f4; height:85vh; overflow-y:auto; padding:10px; }
+.palette-btn { margin:5px; padding:5px 10px; cursor:pointer; }
+.question { margin-bottom: 25px; }
+button { padding:10px; margin:5px; }
+</style>
+</head>
+<body>
+<header>
+<h3>CA Inter Mock Test (Advanced)</h3>
+<div id="timer">03:00:00</div>
+</header>
+<div class="container">
+<div id="questions"></div>
+<div id="palette"></div>
+</div>
+<div style="text-align:center; margin:10px;">
+<button onclick="submitTest()">Submit Test</button>
+</div>
+<script>
+let totalTime = 3 * 60 * 60;
+const timerEl = document.getElementById('timer');
+let timer = setInterval(() => {
+  let hrs = Math.floor(totalTime / 3600);
+  let mins = Math.floor((totalTime % 3600) / 60);
+  let secs = totalTime % 60;
+  timerEl.textContent = `${String(hrs).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+  if (totalTime <= 0) {
+    clearInterval(timer);
+    submitTest();
+  }
+  totalTime--;
+}, 1000);
+
+const questions = Array.from({length: 50}, (_, i) => ({
+  q: `Sample Question ${i+1}`,
+  options: ["Option A", "Option B", "Option C", "Option D"],
+  answer: 0
+}));
+
+let answers = {};
+const qDiv = document.getElementById('questions');
+const palette = document.getElementById('palette');
+
+questions.forEach((item, index) => {
+  let div = document.createElement('div');
+  div.classList.add('question');
+  div.id = `q${index}`;
+  div.innerHTML = `<p>${index + 1}. ${item.q}</p>` +
+    item.options.map((opt, i) =>
+      `<label><input type='radio' name='q${index}' onclick='saveAnswer(${index}, ${i})'> ${opt}</label>`
+    ).join('');
+  qDiv.appendChild(div);
+
+  let btn = document.createElement('button');
+  btn.innerText = index + 1;
+  btn.classList.add('palette-btn');
+  btn.onclick = () => {
+    document.getElementById(`q${index}`).scrollIntoView();
+  };
+  palette.appendChild(btn);
+});
+
+function saveAnswer(qIndex, optIndex) {
+  answers[qIndex] = optIndex;
+}
+
+function submitTest() {
+  let score = 0;
+  questions.forEach((q, i) => {
+    if (answers[i] === q.answer) score++;
+  });
+  alert(`Your Score: ${score} / ${questions.length}`);
+}
+
+// W/S SCROLL
+const container = document.getElementById('questions');
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'w') container.scrollTop -= 60;
+  if (e.key === 's') container.scrollTop += 60;
+});
+</script>
+</body>
+</html>
